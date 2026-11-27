@@ -38,3 +38,23 @@
 * *Sabtu, 21 November 2026*
   * Menetapkan nama resmi produk aplikasi yaitu **Poura** (terinspirasi dari kata *Pour* yang merepresentasikan presisi takaran bahan baku di setiap pesanan menu kafe).
   * Merancang standar penamaan proyek dan struktur *package* arsitektur MVVM untuk pengembangan di Android Studio (`id.poura.app` / `com.poura.pos`) agar siap dikembangkan secara berkelanjutan di masa depan.
+
+
+**Minggu 3 (24 November 2026 – 27 November 2026)**
+Fokus: Tindak Lanjut Revisi Pemodelan Diagram (Use Case, ERD/RAT, Activity Diagram) & Finalisasi Format Template SRS
+
+Selasa, 24 November 2026 (Catatan Revisi)
+Menerima dan mencatat poin revisi pemodelan sistem untuk penyempurnaan dokumen SRS Poura:
+Use Case Diagram:
+Memisahkan use case Register dan Login menjadi dua use case terpisah.
+Menambahkan relasi <<extend>> dari Logout ke Login dan relasi <<include>> dari Login ke Register.
+Mempertahankan fitur CRUDS Restock sebagai use case mandiri tanpa relasi <<include>>.
+ERD & RAT (Relationship Attribute Table):
+Menyesuaikan dan mengonversi pemodelan ERD menjadi RAT, serta memastikan struktur RAT mengacu pada entitas ERD yang digunakan untuk menyusun diagram ERD.
+Activity Diagram:
+Memperinci alur langkah pada setiap Activity Diagram agar proses bisnis sistem (alur aktor dan respons sistem) lebih detail dan jelas.
+
+Jumat, 27 November 2026
+
+Menyusun ulang dan menyesuaikan isi dokumen SRS Poura (v0.1) ke dalam format template resmi (Poura-Software Requirement Specification Document Template.docx) mencakup Sampul Dokumen, Copyright Notice, Revision History, Sign Off, Daftar Isi, Bab 1–6, serta Appendix A–C.
+Merapikan redaksi Bab 1.3 (Intended Audience and Reading Suggestions) agar lebih ringkas dan nyaman dibaca sesuai tiga kategori target pembaca (Developer, Asisten dan Instruktur Dosen, serta Pembaca Umum/General).

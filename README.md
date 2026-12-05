@@ -1,60 +1,31 @@
-# 📋 Progress Pengerjaan Software Requirement Specification (SRS)
+# 📋 Progress Pengerjaan Aplikasi Poura
 
-*Nama Aplikasi:* Poura  
-*Judul Proyek:* Aplikasi Kasir dan Inventaris Kafe dengan Sinkronisasi Ketersediaan Menu, Pemotongan Bahan Baku, serta Perhitungan Laba-Rugi Otomatis  
-*Versi Dokumen:* v0.1  
-*Platform & Teknologi:* Android (100% Jetpack Compose, Navigation Compose, Arsitektur MVVM), REST API (JSON & JWT), PostgreSQL, Local File Storage  
+- **Nama Aplikasi:** Poura  
+- **Judul Proyek:** Aplikasi Kasir dan Inventaris Kafe dengan Sinkronisasi Ketersediaan Menu, Pemotongan Bahan Baku, serta Perhitungan Laba-Rugi Otomatis  
+- **Versi Dokumen SRS:** v1.0 (Final)  
+- **Platform & Teknologi:** Android (`Jetpack Compose`, `Navigation Compose`, `MVVM`), REST API (`Node.js`, `Express.js`, `JSON`, `JWT`, `BCrypt`), Database (`PostgreSQL 18`), `Local File Storage`  
+- **Repository Backend API:** [`0109_API_Poura`](https://github.com/ZakyRizqiHasanain/0109_API_PouraApp)
 
+---
 
-## 🗓️ Log Progress Mingguan
+## 🗓️ Progress Mingguan (Weekly Progress)
 
-### Minggu 1 (12 November 2026 – 13 November 2026)
-*Fokus: Perumusan Ide, Spesifikasi Sistem, Penyusunan Draf Awal SRS, & Validasi Logika Bisnis*
+Berikut adalah linimasa pengerjaan proyek **Poura** dari perancangan SRS hingga implementasi repositori API berdasarkan catatan progres dan riwayat *git commit*:
 
-* *Kamis, 12 November 2026*
-  * Menyiapkan struktur dasar dokumen *Software Requirement Specification* (SRS) mengacu pada template standar IEEE 830.
+📅 **Minggu 1 (12 November 2026 – 13 November 2026)**
+- **Perumusan Ide & Standar Spesifikasi:** Menyusun struktur awal dokumen SRS (template IEEE 830), menetapkan judul proyek, serta memetakan cakupan teknis wajib (*Authentication JWT + Refresh Token*, *Role-Based UI* `Owner` & `Kasir`, 5 entitas CRUDS penuh, dan *Local File Storage*).
+- **Draf Awal SRS & Validasi Rumus Bisnis:** Menyusun draf awal Bab 1–6 beserta Appendix (`Revision History` & `Sign Off`), serta memvalidasi rumus harga pokok satuan (`gr/ml/pcs`), HPP resep, kuota porsi *real-time*, pemotongan stok saat pesanan, dan dampak *Stock Opname* terhadap laba-rugi.
 
-* *Jumat, 13 November 2026*
-  * Menetapkan judul proyek dan deskripsi spesifikasi teknis aplikasi secara lengkap:
-    1. **Authentication:** Login, Register, *Access Token* (JWT), dan *Refresh Token*.
-    2. **Authorization:** *Role-based UI* untuk peran **Owner** dan **Karyawan (Kasir)**.
-    3. **5 Entitas Data Utama & 5 Fitur CRUDS Penuh (*Create, Read, Update, Delete, Search*):** Katalog Menu & Resep HPP, Stok Bahan Baku, Pengadaan/Restock Bahan, Transaksi Pesanan Kasir, serta Audit Stock Opname & Laba-Rugi.
-    4. **File Storage:** Penyimpanan dan pembacaan struk transaksi kasir serta laporan rekapitulasi laba-rugi secara lokal di perangkat.
-  * Menyusun draf awal dokumen SRS (Bab 1 s.d. Bab 6 dan Appendix) serta menyesuaikan bagian *Revision History* dan *Sign Off* agar mengikuti ketentuan template.
-  * Membuat simulasi prototipe fungsional untuk menguji coba dan memvalidasi rumus otomatis sistem (perhitungan harga pokok bahan per satuan `gr/ml/pcs`, kalkulasi HPP resep, sinkronisasi kuota porsi menu *real-time*, pemotongan bahan baku saat pesanan kasir dibuat, pemisahan halaman kasir & riwayat transaksi, serta perhitungan kerugian selisih *Stock Opname* terhadap laba-rugi).
+📅 **Minggu 2 (19 November 2026 – 21 November 2026)**
+- **Penyempurnaan Bab 1 (*Introduction*):** Merapikan sub-bab `1.1 Purpose`, `1.2 Document Conventions` (*bold*, *italic*, kode `REQ-[Fitur].[Urut]`, prioritas), `1.3 Intended Audience` (Developer, Dosen/Asisten, Pembaca Umum), `1.4 Project Scope` (5 sasaran utama), dan `1.6 Acronyms and Abbreviations`.
+- **Penetapan Identitas & Arsitektur Android:** Menetapkan nama resmi aplikasi **Poura** (*Pour*) serta merancang standar struktur *package* arsitektur MVVM untuk pengembangan di Android Studio.
 
+📅 **Minggu 3 (24 November 2026 – 27 November 2026)**
+- **Revisi Pemodelan Diagram (*Use Case*, ERD/RAT, *Activity Diagram*):** Memisahkan use case `Register` dan `Login` (`Login <<include>> Register`, `Logout <<extend>> Login`), menjaga *Restock* tetap mandiri, mengonversi ERD menjadi RAT yang selaras, serta merinci alur langkah pada seluruh *Activity Diagram*.
+- **Penyesuaian Template Resmi SRS:** Menata ulang keseluruhan dokumen SRS ke dalam template resmi (Cover, *Copyright Notice*, *Revision History*, *Sign Off*, Daftar Isi, Bab 1–6, Appendix A–C) dan merapikan redaksi sub-bab `1.3`.
 
-### Minggu 2 (19 November 2026 – 21 November 2026)
-*Fokus: Penyempurnaan Detail Bab 1 (Introduction) & Penetapan Identitas Aplikasi Mobile*
-
-* *Kamis, 19 November 2026*
-  * Melakukan peninjauan ulang dan penyempurnaan isi **Bab 1 (Introduction)** agar selaras dengan instruksi template SRS:
-    * **1.1 Purpose:** Menjelaskan identitas produk versi 0.1 dan menegaskan cakupan dokumen SRS yang meliputi keseluruhan sistem aplikasi mobile Android berbasis Jetpack Compose (MVVM) beserta integrasinya dengan REST API, PostgreSQL, dan *File Storage*.
-    * **1.2 Document Conventions:** Menetapkan aturan gaya penulisan teks (*bold*, *italic*), format kode identifikasi kebutuhan fungsional (`REQ-[Nomor Fitur].[Nomor Urut]`), serta aturan pewarisan tingkat prioritas (*High, Medium, Low*) dari fitur utama ke rincian kebutuhan.
-    * **1.3 Intended Audience and Reading Suggestions:** Menetapkan 3 kategori target pembaca (**Developer**, **Asisten dan Instruktur Dosen**, serta **Pembaca Umum/General**), ringkasan organisasi bab dokumen, dan saran urutan membaca untuk masing-masing pembaca.
-    * **1.4 Project Scope:** Merumuskan deskripsi ruang lingkup aplikasi, 5 sasaran utama sistem, serta manfaat bisnis dan operasional bagi kafe.
-    * **1.6 Acronyms and Abbreviations:** Menyusun tabel daftar singkatan dan akronim yang digunakan dalam dokumen (`SRS`, `MVVM`, `REST`, `API`, `JSON`, `JWT`, `CRUDS`, `HPP`, `POS`, `UI`, `RDBMS`, `REQ`).
-
-* *Sabtu, 21 November 2026*
-  * Menetapkan nama resmi produk aplikasi yaitu **Poura** (terinspirasi dari kata *Pour* yang merepresentasikan presisi takaran bahan baku di setiap pesanan menu kafe).
-  * Merancang standar penamaan proyek dan struktur *package* arsitektur MVVM untuk pengembangan di Android Studio (`id.poura.app` / `com.poura.pos`) agar siap dikembangkan secara berkelanjutan di masa depan.
-
-
-**Minggu 3 (24 November 2026 – 27 November 2026)**
-Fokus: Tindak Lanjut Revisi Pemodelan Diagram (Use Case, ERD/RAT, Activity Diagram) & Finalisasi Format Template SRS
-
-Selasa, 24 November 2026 (Catatan Revisi)
-Menerima dan mencatat poin revisi pemodelan sistem untuk penyempurnaan dokumen SRS Poura:
-Use Case Diagram:
-Memisahkan use case Register dan Login menjadi dua use case terpisah.
-Menambahkan relasi <<extend>> dari Logout ke Login dan relasi <<include>> dari Login ke Register.
-Mempertahankan fitur CRUDS Restock sebagai use case mandiri tanpa relasi <<include>>.
-ERD & RAT (Relationship Attribute Table):
-Menyesuaikan dan mengonversi pemodelan ERD menjadi RAT, serta memastikan struktur RAT mengacu pada entitas ERD yang digunakan untuk menyusun diagram ERD.
-Activity Diagram:
-Memperinci alur langkah pada setiap Activity Diagram agar proses bisnis sistem (alur aktor dan respons sistem) lebih detail dan jelas.
-
-Jumat, 27 November 2026
-
-Menyusun ulang dan menyesuaikan isi dokumen SRS Poura (v0.1) ke dalam format template resmi (Poura-Software Requirement Specification Document Template.docx) mencakup Sampul Dokumen, Copyright Notice, Revision History, Sign Off, Daftar Isi, Bab 1–6, serta Appendix A–C.
-Merapikan redaksi Bab 1.3 (Intended Audience and Reading Suggestions) agar lebih ringkas dan nyaman dibaca sesuai tiga kategori target pembaca (Developer, Asisten dan Instruktur Dosen, serta Pembaca Umum/General).
+📅 **Minggu 4 (04 Desember 2026 – 05 Desember 2026)**
+- **Finalisasi Dokumen SRS `v1.0`:** Menyempurnakan resolusi dan alur panah 31 *Activity Diagram*, menyamakan seluruh endpoint dengan prefix `/api/`, menyinkronkan teks Bab 3 dengan diagram (`409 Conflict`, `403 Forbidden` periode terkunci, `file.delete()`, `POST /api/auth/logout`), melengkapi kolom `Contoh Data` pada 8 tabel Kamus Data, serta memperbarui Daftar Isi otomatis (64 halaman) sehingga siap dikumpulkan.
+- **Inisialisasi Repositori Backend API (`0109_API_Poura`)** ( `7c5cc33`, `01c3832` ): Membuat repositori terpisah `0109_API_Poura`, inisialisasi proyek Node.js (`express`, `pg`, `bcrypt`, `jsonwebtoken`, `dotenv`, `cors`), konfigurasi `.gitignore`, dan penyusunan template `.env.example`.
+- **Skema 8 Tabel & Koneksi PostgreSQL 18** ( `7eb951d`, `695c7c1` ): Implementasi migrasi `sql/001_schema.sql` sesuai RAT SRS (`users`, `menus`, `raw_materials`, `menu_recipes`, `restocks`, `orders`, `order_items`, `stock_opnames`) lengkap dengan `CHECK (current_stock >= 0)` dan `ON DELETE RESTRICT`, serta konfigurasi `pg.Pool` di `src/config/db.js`.
+- **Fondasi Server & Modul Autentikasi JWT Dasar** ( `d40ae75`, `386979d`, `c3e9179`, `52f1d0f` ): Implementasi middleware `verifyToken` & `requireRole` (`owner`/`kasir`), endpoint `GET /api/health`, `POST /api/auth/register` (validasi email, `409 Conflict`, hash BCrypt, terbitkan & simpan token JWT), `POST /api/auth/login`, serta konfigurasi server Express di `src/app.js`.

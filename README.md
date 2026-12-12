@@ -4,7 +4,7 @@
 - **Judul Proyek:** Aplikasi Kasir dan Inventaris Kafe dengan Sinkronisasi Ketersediaan Menu, Pemotongan Bahan Baku, serta Perhitungan Laba-Rugi Otomatis  
 - **Versi Dokumen SRS:** v1.0 (Final)  
 - **Platform & Teknologi:** Android (`Jetpack Compose`, `Navigation Compose`, `MVVM`), REST API (`Node.js`, `Express.js`, `JSON`, `JWT`, `BCrypt`), Database (`PostgreSQL 18`), `Local File Storage`  
-- **Repository Backend API:** [`0109_API_Poura`](https://github.com/ZakyRizqiHasanain/0109_API_PouraApp)
+- **Repository Backend API:** [`0109_API_PouraApp`](https://github.com/ZakyRizqiHasanain/0109_API_PouraApp)
 
 ---
 
@@ -29,3 +29,8 @@ Berikut adalah linimasa pengerjaan proyek **Poura** dari perancangan SRS hingga 
 - **Inisialisasi Repositori Backend API (`0109_API_Poura`)** ( `7c5cc33`, `01c3832` ): Membuat repositori terpisah `0109_API_Poura`, inisialisasi proyek Node.js (`express`, `pg`, `bcrypt`, `jsonwebtoken`, `dotenv`, `cors`), konfigurasi `.gitignore`, dan penyusunan template `.env.example`.
 - **Skema 8 Tabel & Koneksi PostgreSQL 18** ( `7eb951d`, `695c7c1` ): Implementasi migrasi `sql/001_schema.sql` sesuai RAT SRS (`users`, `menus`, `raw_materials`, `menu_recipes`, `restocks`, `orders`, `order_items`, `stock_opnames`) lengkap dengan `CHECK (current_stock >= 0)` dan `ON DELETE RESTRICT`, serta konfigurasi `pg.Pool` di `src/config/db.js`.
 - **Fondasi Server & Modul Autentikasi JWT Dasar** ( `d40ae75`, `386979d`, `c3e9179`, `52f1d0f` ): Implementasi middleware `verifyToken` & `requireRole` (`owner`/`kasir`), endpoint `GET /api/health`, `POST /api/auth/register` (validasi email, `409 Conflict`, hash BCrypt, terbitkan & simpan token JWT), `POST /api/auth/login`, serta konfigurasi server Express di `src/app.js`.
+
+📅 **Minggu 5 (12 Desember 2026)**
+- **Pelengkapan Modul Autentikasi JWT (`0109_API_PouraApp`)** ( `e5f7f74`, `a4b052b`, `0db5686` ): Implementasi endpoint `POST /api/auth/refresh` (dengan rotasi token unik `jti`) dan `POST /api/auth/logout` untuk invalidasi `refresh_token` pada tabel `users`.
+- **Modul CRUDS Stok Bahan Baku & Field Dinamis** ( `b8b0507`, `00a6262`, `ad725ca` ): Implementasi penuh `GET`, `GET /:id`, `POST`, `PUT`, dan `DELETE /api/raw-materials` beserta kalkulasi otomatis `unit_cost`, `stock_status`, `total_valuation`, `used_in_menus_count`, filter `?search=`, pembatasan peran `owner`/`kasir`, serta proteksi `409 Conflict` saat penghapusan bahan yang terikat resep.
+- **Dokumentasi Teknis API** ( `ace797b`, `b939748` ): Pembaruan `README.md` pada repositori API `0109_API_PouraApp` sesuai kontrak endpoint terbaru.

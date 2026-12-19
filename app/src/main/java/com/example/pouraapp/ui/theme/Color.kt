@@ -2,10 +2,16 @@ package com.example.pouraapp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+val EspressoPrimary = Color(0xFF5D4037)
+val EspressoDark = Color(0xFF3E2723)
+val CaramelSecondary = Color(0xFFA16227)
+val CreamBackground = Color(0xFFFBF8F5)
+val CreamSurface = Color(0xFFFFFFFF)
+val SoftLatteContainer = Color(0xFFEFE6DD)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val StatusSafeBg = Color(0xFFE8F5E9)
+val StatusSafeText = Color(0xFF2E7D32)
+val StatusLowBg = Color(0xFFFFF3E0)
+val StatusLowText = Color(0xFFE65100)
+val StatusEmptyBg = Color(0xFFFFEBEE)
+val StatusEmptyText = Color(0xFFC62828)

@@ -1,0 +1,62 @@
+package com.example.pouraapp.repositori
+
+import android.app.Application
+import android.content.Context
+import com.example.pouraapp.apiservice.ApiConfig
+import com.example.pouraapp.apiservice.AuthApiService
+import com.example.pouraapp.apiservice.RawMaterialApiService
+import com.example.pouraapp.local.SessionManager
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+
+interface PouraContainer {
+    val sessionManager: SessionManager
+    val authRepository: AuthRepository
+    val rawMaterialRepository: RawMaterialRepository
+    val sessionExpiredEvents: SharedFlow<Unit>
+}
+
+class DefaultPouraContainer(context: Context) : PouraContainer {
+    private val _sessionExpiredEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    override val sessionExpiredEvents: SharedFlow<Unit> = _sessionExpiredEvents.asSharedFlow()
+
+    override val sessionManager: SessionManager by lazy {
+        SessionManager(context.applicationContext)
+    }
+
+    private val plainRetrofit by lazy { ApiConfig.createPlainRetrofit() }
+
+    private val authApiService: AuthApiService by lazy {
+        plainRetrofit.create(AuthApiService::class.java)
+    }
+
+    private val authenticatedRetrofit by lazy {
+        ApiConfig.createAuthenticatedRetrofit(
+            sessionManager = sessionManager,
+            authApiService = authApiService,
+            onSessionExpired = { _sessionExpiredEvents.tryEmit(Unit) }
+        )
+    }
+
+    private val rawMaterialApiService: RawMaterialApiService by lazy {
+        authenticatedRetrofit.create(RawMaterialApiService::class.java)
+    }
+
+    override val authRepository: AuthRepository by lazy {
+        NetworkAuthRepository(authApiService, sessionManager)
+    }
+
+    override val rawMaterialRepository: RawMaterialRepository by lazy {
+        NetworkRawMaterialRepository(rawMaterialApiService)
+    }
+}
+
+class PouraApplication : Application() {
+    lateinit var container: PouraContainer
+
+    override fun onCreate() {
+        super.onCreate()
+        container = DefaultPouraContainer(this)
+    }
+}

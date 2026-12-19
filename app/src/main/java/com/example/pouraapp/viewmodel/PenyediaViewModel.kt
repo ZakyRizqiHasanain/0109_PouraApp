@@ -1,0 +1,21 @@
+package com.example.pouraapp.viewmodel
+
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.pouraapp.repositori.PouraApplication
+
+fun CreationExtras.pouraApplication(): PouraApplication =
+    this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as PouraApplication
+
+object PenyediaViewModel {
+    val Factory = viewModelFactory {
+        initializer {
+            AuthViewModel(pouraApplication().container.authRepository)
+        }
+        initializer {
+            RawMaterialViewModel(pouraApplication().container.rawMaterialRepository)
+        }
+    }
+}

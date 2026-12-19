@@ -1,0 +1,134 @@
+package com.example.pouraapp.uicontroller
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.pouraapp.repositori.PouraApplication
+import com.example.pouraapp.uicontroller.route.DestinasiBahanBaku
+import com.example.pouraapp.uicontroller.route.DestinasiDashboard
+import com.example.pouraapp.uicontroller.route.DestinasiFormBahanBaku
+import com.example.pouraapp.uicontroller.route.DestinasiLogin
+import com.example.pouraapp.uicontroller.route.DestinasiRegister
+import com.example.pouraapp.view.auth.LoginScreen
+import com.example.pouraapp.view.auth.RegisterScreen
+import com.example.pouraapp.view.dashboard.DashboardScreen
+import com.example.pouraapp.view.rawmaterial.RawMaterialFormScreen
+import com.example.pouraapp.view.rawmaterial.RawMaterialListScreen
+import com.example.pouraapp.viewmodel.AuthViewModel
+import com.example.pouraapp.viewmodel.PenyediaViewModel
+import com.example.pouraapp.viewmodel.RawMaterialViewModel
+
+@Composable
+fun PetaNavigasi(
+    navController: NavHostController = rememberNavController()
+) {
+    val authViewModel: AuthViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    val rawMaterialViewModel: RawMaterialViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    val authState by authViewModel.uiState.collectAsStateWithLifecycle()
+
+    val app = LocalContext.current.applicationContext as PouraApplication
+    LaunchedEffect(Unit) {
+        app.container.sessionExpiredEvents.collect {
+            authViewModel.forceLogoutOnExpiredSession()
+            navController.navigate(DestinasiLogin.route) {
+                popUpTo(0) { inclusive = true }
+            }
+        }
+    }
+
+    val startDestination = if (authState.isLoggedIn) {
+        DestinasiDashboard.route
+    } else {
+        DestinasiLogin.route
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = startDestination
+    ) {
+        composable(DestinasiLogin.route) {
+            LoginScreen(
+                authViewModel = authViewModel,
+                onLoginSuccess = {
+                    navController.navigate(DestinasiDashboard.route) {
+                        popUpTo(DestinasiLogin.route) { inclusive = true }
+                    }
+                },
+                onNavigateToRegister = {
+                    navController.navigate(DestinasiRegister.route)
+                }
+            )
+        }
+
+        composable(DestinasiRegister.route) {
+            RegisterScreen(
+                authViewModel = authViewModel,
+                onRegisterSuccess = {
+                    navController.navigate(DestinasiDashboard.route) {
+                        popUpTo(DestinasiLogin.route) { inclusive = true }
+                    }
+                },
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(DestinasiDashboard.route) {
+            DashboardScreen(
+                authState = authState,
+                onOpenRawMaterials = {
+                    navController.navigate(DestinasiBahanBaku.route)
+                },
+                onLogoutConfirmed = {
+                    authViewModel.logout {
+                        navController.navigate(DestinasiLogin.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
+                }
+            )
+        }
+
+        composable(DestinasiBahanBaku.route) {
+            RawMaterialListScreen(
+                viewModel = rawMaterialViewModel,
+                isOwner = authState.isOwner,
+                onNavigateBack = { navController.popBackStack() },
+                onAddClick = {
+                    navController.navigate(DestinasiFormBahanBaku.createRoute())
+                },
+                onEditClick = { id ->
+                    navController.navigate(DestinasiFormBahanBaku.createRoute(id))
+                }
+            )
+        }
+
+        composable(
+            route = DestinasiFormBahanBaku.routeWithOptionalArg,
+            arguments = listOf(
+                navArgument(DestinasiFormBahanBaku.argId) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { backStackEntry ->
+            val materialId = backStackEntry.arguments?.getString(DestinasiFormBahanBaku.argId)
+            RawMaterialFormScreen(
+                viewModel = rawMaterialViewModel,
+                materialId = materialId,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+    }
+}

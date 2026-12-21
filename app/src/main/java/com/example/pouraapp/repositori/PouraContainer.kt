@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.example.pouraapp.apiservice.ApiConfig
 import com.example.pouraapp.apiservice.AuthApiService
+import com.example.pouraapp.apiservice.MenuApiService
 import com.example.pouraapp.apiservice.RawMaterialApiService
 import com.example.pouraapp.local.SessionManager
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -14,6 +15,7 @@ interface PouraContainer {
     val sessionManager: SessionManager
     val authRepository: AuthRepository
     val rawMaterialRepository: RawMaterialRepository
+    val menuRepository: MenuRepository
     val sessionExpiredEvents: SharedFlow<Unit>
 }
 
@@ -43,12 +45,20 @@ class DefaultPouraContainer(context: Context) : PouraContainer {
         authenticatedRetrofit.create(RawMaterialApiService::class.java)
     }
 
+    private val menuApiService: MenuApiService by lazy {
+        authenticatedRetrofit.create(MenuApiService::class.java)
+    }
+
     override val authRepository: AuthRepository by lazy {
         NetworkAuthRepository(authApiService, sessionManager)
     }
 
     override val rawMaterialRepository: RawMaterialRepository by lazy {
         NetworkRawMaterialRepository(rawMaterialApiService)
+    }
+
+    override val menuRepository: MenuRepository by lazy {
+        NetworkMenuRepository(menuApiService)
     }
 }
 

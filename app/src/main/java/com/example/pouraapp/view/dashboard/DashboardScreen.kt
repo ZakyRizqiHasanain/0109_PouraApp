@@ -48,6 +48,7 @@ import com.example.pouraapp.viewmodel.AuthUiState
 fun DashboardScreen(
     authState: AuthUiState,
     onOpenRawMaterials: () -> Unit,
+    onOpenMenus: () -> Unit,
     onLogoutConfirmed: () -> Unit
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -163,10 +164,14 @@ fun DashboardScreen(
 
             DashboardFeatureCard(
                 title = "Katalog Menu & Resep HPP",
-                subtitle = "Menu minuman/makanan, takaran resep, dan kuota porsi real-time.",
+                subtitle = if (authState.isOwner) {
+                    "Kelola menu, komposisi resep bahan, HPP otomatis, dan kuota porsi real-time."
+                } else {
+                    "Lihat katalog menu, resep, dan sisa kuota porsi tersedia saat ini."
+                },
                 icon = Icons.Default.RestaurantMenu,
-                isReady = false,
-                onClick = {}
+                isReady = true,
+                onClick = onOpenMenus
             )
 
             DashboardFeatureCard(

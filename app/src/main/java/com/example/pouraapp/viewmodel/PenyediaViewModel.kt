@@ -17,5 +17,11 @@ object PenyediaViewModel {
         initializer {
             RawMaterialViewModel(pouraApplication().container.rawMaterialRepository)
         }
+        initializer {
+            MenuViewModel(
+                pouraApplication().container.menuRepository,
+                pouraApplication().container.rawMaterialRepository
+            )
+        }
     }
 }

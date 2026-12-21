@@ -16,14 +16,19 @@ import com.example.pouraapp.repositori.PouraApplication
 import com.example.pouraapp.uicontroller.route.DestinasiBahanBaku
 import com.example.pouraapp.uicontroller.route.DestinasiDashboard
 import com.example.pouraapp.uicontroller.route.DestinasiFormBahanBaku
+import com.example.pouraapp.uicontroller.route.DestinasiFormMenu
 import com.example.pouraapp.uicontroller.route.DestinasiLogin
+import com.example.pouraapp.uicontroller.route.DestinasiMenu
 import com.example.pouraapp.uicontroller.route.DestinasiRegister
 import com.example.pouraapp.view.auth.LoginScreen
 import com.example.pouraapp.view.auth.RegisterScreen
 import com.example.pouraapp.view.dashboard.DashboardScreen
+import com.example.pouraapp.view.menu.MenuFormScreen
+import com.example.pouraapp.view.menu.MenuListScreen
 import com.example.pouraapp.view.rawmaterial.RawMaterialFormScreen
 import com.example.pouraapp.view.rawmaterial.RawMaterialListScreen
 import com.example.pouraapp.viewmodel.AuthViewModel
+import com.example.pouraapp.viewmodel.MenuViewModel
 import com.example.pouraapp.viewmodel.PenyediaViewModel
 import com.example.pouraapp.viewmodel.RawMaterialViewModel
 
@@ -33,6 +38,7 @@ fun PetaNavigasi(
 ) {
     val authViewModel: AuthViewModel = viewModel(factory = PenyediaViewModel.Factory)
     val rawMaterialViewModel: RawMaterialViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    val menuViewModel: MenuViewModel = viewModel(factory = PenyediaViewModel.Factory)
     val authState by authViewModel.uiState.collectAsStateWithLifecycle()
 
     val app = LocalContext.current.applicationContext as PouraApplication
@@ -89,6 +95,9 @@ fun PetaNavigasi(
                 onOpenRawMaterials = {
                     navController.navigate(DestinasiBahanBaku.route)
                 },
+                onOpenMenus = {
+                    navController.navigate(DestinasiMenu.route)
+                },
                 onLogoutConfirmed = {
                     authViewModel.logout {
                         navController.navigate(DestinasiLogin.route) {
@@ -127,6 +136,38 @@ fun PetaNavigasi(
             RawMaterialFormScreen(
                 viewModel = rawMaterialViewModel,
                 materialId = materialId,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(DestinasiMenu.route) {
+            MenuListScreen(
+                viewModel = menuViewModel,
+                isOwner = authState.isOwner,
+                onNavigateBack = { navController.popBackStack() },
+                onAddClick = {
+                    navController.navigate(DestinasiFormMenu.createRoute())
+                },
+                onEditClick = { id ->
+                    navController.navigate(DestinasiFormMenu.createRoute(id))
+                }
+            )
+        }
+
+        composable(
+            route = DestinasiFormMenu.routeWithOptionalArg,
+            arguments = listOf(
+                navArgument(DestinasiFormMenu.argId) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { backStackEntry ->
+            val menuId = backStackEntry.arguments?.getString(DestinasiFormMenu.argId)
+            MenuFormScreen(
+                viewModel = menuViewModel,
+                menuId = menuId,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

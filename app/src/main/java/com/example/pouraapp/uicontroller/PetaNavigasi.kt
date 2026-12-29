@@ -17,20 +17,30 @@ import com.example.pouraapp.uicontroller.route.DestinasiBahanBaku
 import com.example.pouraapp.uicontroller.route.DestinasiDashboard
 import com.example.pouraapp.uicontroller.route.DestinasiFormBahanBaku
 import com.example.pouraapp.uicontroller.route.DestinasiFormMenu
+import com.example.pouraapp.uicontroller.route.DestinasiFormRestock
 import com.example.pouraapp.uicontroller.route.DestinasiLogin
 import com.example.pouraapp.uicontroller.route.DestinasiMenu
+import com.example.pouraapp.uicontroller.route.DestinasiOrderHistory
+import com.example.pouraapp.uicontroller.route.DestinasiPosOrder
 import com.example.pouraapp.uicontroller.route.DestinasiRegister
+import com.example.pouraapp.uicontroller.route.DestinasiRestock
 import com.example.pouraapp.view.auth.LoginScreen
 import com.example.pouraapp.view.auth.RegisterScreen
 import com.example.pouraapp.view.dashboard.DashboardScreen
 import com.example.pouraapp.view.menu.MenuFormScreen
 import com.example.pouraapp.view.menu.MenuListScreen
+import com.example.pouraapp.view.order.OrderHistoryScreen
+import com.example.pouraapp.view.order.PosOrderScreen
 import com.example.pouraapp.view.rawmaterial.RawMaterialFormScreen
 import com.example.pouraapp.view.rawmaterial.RawMaterialListScreen
+import com.example.pouraapp.view.restock.RestockFormScreen
+import com.example.pouraapp.view.restock.RestockListScreen
 import com.example.pouraapp.viewmodel.AuthViewModel
 import com.example.pouraapp.viewmodel.MenuViewModel
+import com.example.pouraapp.viewmodel.OrderViewModel
 import com.example.pouraapp.viewmodel.PenyediaViewModel
 import com.example.pouraapp.viewmodel.RawMaterialViewModel
+import com.example.pouraapp.viewmodel.RestockViewModel
 
 @Composable
 fun PetaNavigasi(
@@ -39,6 +49,8 @@ fun PetaNavigasi(
     val authViewModel: AuthViewModel = viewModel(factory = PenyediaViewModel.Factory)
     val rawMaterialViewModel: RawMaterialViewModel = viewModel(factory = PenyediaViewModel.Factory)
     val menuViewModel: MenuViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    val restockViewModel: RestockViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    val orderViewModel: OrderViewModel = viewModel(factory = PenyediaViewModel.Factory)
     val authState by authViewModel.uiState.collectAsStateWithLifecycle()
 
     val app = LocalContext.current.applicationContext as PouraApplication
@@ -97,6 +109,15 @@ fun PetaNavigasi(
                 },
                 onOpenMenus = {
                     navController.navigate(DestinasiMenu.route)
+                },
+                onOpenPosOrder = {
+                    navController.navigate(DestinasiPosOrder.route)
+                },
+                onOpenOrderHistory = {
+                    navController.navigate(DestinasiOrderHistory.route)
+                },
+                onOpenRestocks = {
+                    navController.navigate(DestinasiRestock.route)
                 },
                 onLogoutConfirmed = {
                     authViewModel.logout {
@@ -168,6 +189,54 @@ fun PetaNavigasi(
             MenuFormScreen(
                 viewModel = menuViewModel,
                 menuId = menuId,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(DestinasiRestock.route) {
+            RestockListScreen(
+                viewModel = restockViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onAddClick = {
+                    navController.navigate(DestinasiFormRestock.createRoute())
+                },
+                onEditClick = { id ->
+                    navController.navigate(DestinasiFormRestock.createRoute(id))
+                }
+            )
+        }
+
+        composable(
+            route = DestinasiFormRestock.routeWithOptionalArg,
+            arguments = listOf(
+                navArgument(DestinasiFormRestock.argId) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { backStackEntry ->
+            val restockId = backStackEntry.arguments?.getString(DestinasiFormRestock.argId)
+            RestockFormScreen(
+                viewModel = restockViewModel,
+                restockId = restockId,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(DestinasiPosOrder.route) {
+            PosOrderScreen(
+                viewModel = orderViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onOpenHistory = {
+                    navController.navigate(DestinasiOrderHistory.route)
+                }
+            )
+        }
+
+        composable(DestinasiOrderHistory.route) {
+            OrderHistoryScreen(
+                viewModel = orderViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

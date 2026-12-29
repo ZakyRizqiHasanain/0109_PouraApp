@@ -46,3 +46,29 @@ object DestinasiFormMenu : DestinasiNavigasi {
         return if (menuId.isNullOrBlank()) route else "$route?$argId=$menuId"
     }
 }
+
+object DestinasiRestock : DestinasiNavigasi {
+    override val route = "restocks"
+    override val title = "Pengadaan / Restock Bahan"
+}
+
+object DestinasiFormRestock : DestinasiNavigasi {
+    override val route = "restock_form"
+    const val argId = "restockId"
+    val routeWithOptionalArg = "$route?$argId={$argId}"
+    override val title = "Form Restock Bahan"
+
+    fun createRoute(restockId: String? = null): String {
+        return if (restockId.isNullOrBlank()) route else "$route?$argId=$restockId"
+    }
+}
+
+object DestinasiPosOrder : DestinasiNavigasi {
+    override val route = "pos_order"
+    override val title = "Pemesanan Kasir (POS)"
+}
+
+object DestinasiOrderHistory : DestinasiNavigasi {
+    override val route = "order_history"
+    override val title = "Riwayat Transaksi"
+}

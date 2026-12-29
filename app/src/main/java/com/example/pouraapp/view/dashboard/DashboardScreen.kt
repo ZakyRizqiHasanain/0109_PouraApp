@@ -49,6 +49,9 @@ fun DashboardScreen(
     authState: AuthUiState,
     onOpenRawMaterials: () -> Unit,
     onOpenMenus: () -> Unit,
+    onOpenPosOrder: () -> Unit,
+    onOpenOrderHistory: () -> Unit,
+    onOpenRestocks: () -> Unit,
     onLogoutConfirmed: () -> Unit
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -178,16 +181,16 @@ fun DashboardScreen(
                 title = "Pemesanan Kasir (POS)",
                 subtitle = "Input pesanan pelanggan dengan pemotongan bahan otomatis.",
                 icon = Icons.Default.PointOfSale,
-                isReady = false,
-                onClick = {}
+                isReady = true,
+                onClick = onOpenPosOrder
             )
 
             DashboardFeatureCard(
                 title = "Riwayat Transaksi Kasir",
                 subtitle = "Lihat daftar nota, detail margin transaksi, dan pembatalan pesanan.",
                 icon = Icons.Default.History,
-                isReady = false,
-                onClick = {}
+                isReady = true,
+                onClick = onOpenOrderHistory
             )
 
             if (authState.isOwner) {
@@ -195,8 +198,8 @@ fun DashboardScreen(
                     title = "Pengadaan / Restock Bahan",
                     subtitle = "Khusus Owner: Catat belanja bahan masuk & pembaruan harga pokok rata-rata.",
                     icon = Icons.Default.LocalShipping,
-                    isReady = false,
-                    onClick = {}
+                    isReady = true,
+                    onClick = onOpenRestocks
                 )
 
                 DashboardFeatureCard(

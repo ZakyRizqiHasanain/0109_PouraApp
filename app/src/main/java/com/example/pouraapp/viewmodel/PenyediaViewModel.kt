@@ -23,5 +23,17 @@ object PenyediaViewModel {
                 pouraApplication().container.rawMaterialRepository
             )
         }
+        initializer {
+            RestockViewModel(
+                pouraApplication().container.restockRepository,
+                pouraApplication().container.rawMaterialRepository
+            )
+        }
+        initializer {
+            OrderViewModel(
+                pouraApplication().container.orderRepository,
+                pouraApplication().container.menuRepository
+            )
+        }
     }
 }

@@ -5,7 +5,9 @@ import android.content.Context
 import com.example.pouraapp.apiservice.ApiConfig
 import com.example.pouraapp.apiservice.AuthApiService
 import com.example.pouraapp.apiservice.MenuApiService
+import com.example.pouraapp.apiservice.OrderApiService
 import com.example.pouraapp.apiservice.RawMaterialApiService
+import com.example.pouraapp.apiservice.RestockApiService
 import com.example.pouraapp.local.SessionManager
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -16,6 +18,8 @@ interface PouraContainer {
     val authRepository: AuthRepository
     val rawMaterialRepository: RawMaterialRepository
     val menuRepository: MenuRepository
+    val restockRepository: RestockRepository
+    val orderRepository: OrderRepository
     val sessionExpiredEvents: SharedFlow<Unit>
 }
 
@@ -49,6 +53,14 @@ class DefaultPouraContainer(context: Context) : PouraContainer {
         authenticatedRetrofit.create(MenuApiService::class.java)
     }
 
+    private val restockApiService: RestockApiService by lazy {
+        authenticatedRetrofit.create(RestockApiService::class.java)
+    }
+
+    private val orderApiService: OrderApiService by lazy {
+        authenticatedRetrofit.create(OrderApiService::class.java)
+    }
+
     override val authRepository: AuthRepository by lazy {
         NetworkAuthRepository(authApiService, sessionManager)
     }
@@ -59,6 +71,14 @@ class DefaultPouraContainer(context: Context) : PouraContainer {
 
     override val menuRepository: MenuRepository by lazy {
         NetworkMenuRepository(menuApiService)
+    }
+
+    override val restockRepository: RestockRepository by lazy {
+        NetworkRestockRepository(restockApiService)
+    }
+
+    override val orderRepository: OrderRepository by lazy {
+        NetworkOrderRepository(orderApiService)
     }
 }
 

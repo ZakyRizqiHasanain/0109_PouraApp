@@ -52,6 +52,7 @@ import java.util.Locale
 @Composable
 fun FileStorageScreen(
     viewModel: FileStorageViewModel,
+    isOwner: Boolean,
     onNavigateBack: () -> Unit
 ) {
     val filesState by viewModel.filesState.collectAsStateWithLifecycle()
@@ -62,8 +63,8 @@ fun FileStorageScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var deleteTarget by remember { mutableStateOf<LocalFileInfo?>(null) }
 
-    LaunchedEffect(Unit) {
-        viewModel.refreshFiles()
+    LaunchedEffect(isOwner) {
+        viewModel.refreshFiles(isOwner)
     }
 
     LaunchedEffect(actionMessage) {
@@ -177,7 +178,7 @@ private fun LocalFileCard(
     onRead: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val dateFormat = remember { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()) }
+    val dateFormat = remember { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("id-ID")) }
     Card(
         onClick = onRead,
         modifier = Modifier.fillMaxWidth(),

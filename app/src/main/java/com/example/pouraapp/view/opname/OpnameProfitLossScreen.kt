@@ -56,6 +56,7 @@ import com.example.pouraapp.view.components.LoadingBox
 import com.example.pouraapp.view.components.PouraTopBar
 import com.example.pouraapp.view.components.formatQty
 import com.example.pouraapp.view.components.formatRupiah
+import com.example.pouraapp.view.components.formatTanggalIndonesia
 import com.example.pouraapp.viewmodel.OpnameListUiState
 import com.example.pouraapp.viewmodel.OpnameReportViewModel
 import com.example.pouraapp.viewmodel.PnlUiState
@@ -137,7 +138,7 @@ fun OpnameProfitLossScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("Bahan Baku: ${item.rawMaterialName} (${item.rawMaterialCode})")
                     Text("Petugas Audit: ${item.userName}")
-                    Text("Tanggal: ${item.opnameDate.take(10)}")
+                    Text("Tanggal: ${formatTanggalIndonesia(item.opnameDate)}")
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                     Text("Stok Sistem: ${formatQty(item.systemStock)} ${item.unit}")
                     Text("Stok Fisik: ${formatQty(item.physicalStock)} ${item.unit}")
@@ -212,7 +213,7 @@ fun OpnameProfitLossScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { viewModel.onSearchChange(it) },
-                    placeholder = { Text("Cari kode opname, bahan baku, atau status") },
+                    placeholder = { Text("Cari kode, bahan, status, atau tanggal (dd/MM/yyyy)") },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Cari") },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
@@ -392,7 +393,7 @@ private fun OpnameCard(
                         OpnameStatusBadge(status = item.discrepancyStatus)
                     }
                     Text(
-                        text = "${item.opnameCode} • ${item.opnameDate.take(10)}",
+                        text = "${item.opnameCode} • ${formatTanggalIndonesia(item.opnameDate)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

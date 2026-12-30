@@ -48,6 +48,7 @@ import com.example.pouraapp.view.components.LoadingBox
 import com.example.pouraapp.view.components.PouraTopBar
 import com.example.pouraapp.view.components.formatQty
 import com.example.pouraapp.view.components.formatRupiah
+import com.example.pouraapp.view.components.formatTanggalIndonesia
 import com.example.pouraapp.viewmodel.RestockListUiState
 import com.example.pouraapp.viewmodel.RestockViewModel
 
@@ -135,6 +136,10 @@ fun RestockListScreen(
                         Text("Catatan: ${detail.notes}")
                     }
                     Text("Dicatat oleh: ${detail.createdByName}", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = "Tanggal: ${formatTanggalIndonesia(detail.restockDate)}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             },
             confirmButton = {

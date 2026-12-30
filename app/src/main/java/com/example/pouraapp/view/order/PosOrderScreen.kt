@@ -59,7 +59,7 @@ fun PosOrderScreen(
     viewModel: OrderViewModel,
     onNavigateBack: () -> Unit,
     onOpenHistory: () -> Unit,
-    onSaveReceipt: (OrderDto) -> String = { "" }
+    onSaveReceipt: (OrderDto, (String) -> Unit) -> Unit = { _, _ -> }
 ) {
     val state by viewModel.posState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -86,6 +86,14 @@ fun PosOrderScreen(
                     Text("Total Tagihan: ${formatRupiah(order.totalSellingPrice)}", fontWeight = FontWeight.Bold)
                     Text("Bayar: ${formatRupiah(order.paymentAmount)}")
                     Text("Kembalian: ${formatRupiah(order.changeAmount)}", fontWeight = FontWeight.SemiBold)
+                    state.savedReceiptFileName?.let { savedName ->
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Struk otomatis disimpan ke: $savedName",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             },
             confirmButton = {
@@ -102,9 +110,10 @@ fun PosOrderScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(
                         onClick = {
-                            val msg = onSaveReceipt(order)
-                            if (msg.isNotBlank()) {
-                                scope.launch { snackbarHostState.showSnackbar(msg) }
+                            onSaveReceipt(order) { msg ->
+                                if (msg.isNotBlank()) {
+                                    scope.launch { snackbarHostState.showSnackbar(msg) }
+                                }
                             }
                         }
                     ) {

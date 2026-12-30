@@ -169,12 +169,14 @@ fun PetaNavigasi(
                 }
             )
         ) { backStackEntry ->
-            val materialId = backStackEntry.arguments?.getString(DestinasiFormBahanBaku.argId)
-            RawMaterialFormScreen(
-                viewModel = rawMaterialViewModel,
-                materialId = materialId,
-                onNavigateBack = { navController.popBackStack() }
-            )
+            OwnerRouteGuard(isOwner = authState.isOwner, onDenied = { navController.popBackStack() }) {
+                val materialId = backStackEntry.arguments?.getString(DestinasiFormBahanBaku.argId)
+                RawMaterialFormScreen(
+                    viewModel = rawMaterialViewModel,
+                    materialId = materialId,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(DestinasiMenu.route) {
@@ -201,25 +203,29 @@ fun PetaNavigasi(
                 }
             )
         ) { backStackEntry ->
-            val menuId = backStackEntry.arguments?.getString(DestinasiFormMenu.argId)
-            MenuFormScreen(
-                viewModel = menuViewModel,
-                menuId = menuId,
-                onNavigateBack = { navController.popBackStack() }
-            )
+            OwnerRouteGuard(isOwner = authState.isOwner, onDenied = { navController.popBackStack() }) {
+                val menuId = backStackEntry.arguments?.getString(DestinasiFormMenu.argId)
+                MenuFormScreen(
+                    viewModel = menuViewModel,
+                    menuId = menuId,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(DestinasiRestock.route) {
-            RestockListScreen(
-                viewModel = restockViewModel,
-                onNavigateBack = { navController.popBackStack() },
-                onAddClick = {
-                    navController.navigate(DestinasiFormRestock.createRoute())
-                },
-                onEditClick = { id ->
-                    navController.navigate(DestinasiFormRestock.createRoute(id))
-                }
-            )
+            OwnerRouteGuard(isOwner = authState.isOwner, onDenied = { navController.popBackStack() }) {
+                RestockListScreen(
+                    viewModel = restockViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onAddClick = {
+                        navController.navigate(DestinasiFormRestock.createRoute())
+                    },
+                    onEditClick = { id ->
+                        navController.navigate(DestinasiFormRestock.createRoute(id))
+                    }
+                )
+            }
         }
 
         composable(
@@ -232,12 +238,14 @@ fun PetaNavigasi(
                 }
             )
         ) { backStackEntry ->
-            val restockId = backStackEntry.arguments?.getString(DestinasiFormRestock.argId)
-            RestockFormScreen(
-                viewModel = restockViewModel,
-                restockId = restockId,
-                onNavigateBack = { navController.popBackStack() }
-            )
+            OwnerRouteGuard(isOwner = authState.isOwner, onDenied = { navController.popBackStack() }) {
+                val restockId = backStackEntry.arguments?.getString(DestinasiFormRestock.argId)
+                RestockFormScreen(
+                    viewModel = restockViewModel,
+                    restockId = restockId,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(DestinasiPosOrder.route) {
@@ -247,8 +255,8 @@ fun PetaNavigasi(
                 onOpenHistory = {
                     navController.navigate(DestinasiOrderHistory.route)
                 },
-                onSaveReceipt = { order ->
-                    fileStorageViewModel.saveOrderReceipt(order)
+                onSaveReceipt = { order, onDone ->
+                    fileStorageViewModel.saveOrderReceipt(order, onDone)
                 }
             )
         }
@@ -257,26 +265,28 @@ fun PetaNavigasi(
             OrderHistoryScreen(
                 viewModel = orderViewModel,
                 onNavigateBack = { navController.popBackStack() },
-                onSaveReceipt = { order ->
-                    fileStorageViewModel.saveOrderReceipt(order)
+                onSaveReceipt = { order, onDone ->
+                    fileStorageViewModel.saveOrderReceipt(order, onDone)
                 }
             )
         }
 
         composable(DestinasiOpnamePnl.route) {
-            OpnameProfitLossScreen(
-                viewModel = opnameReportViewModel,
-                onNavigateBack = { navController.popBackStack() },
-                onAddOpnameClick = {
-                    navController.navigate(DestinasiFormOpname.createRoute())
-                },
-                onEditOpnameClick = { id ->
-                    navController.navigate(DestinasiFormOpname.createRoute(id))
-                },
-                onOpenFileStorage = {
-                    navController.navigate(DestinasiFileStorage.route)
-                }
-            )
+            OwnerRouteGuard(isOwner = authState.isOwner, onDenied = { navController.popBackStack() }) {
+                OpnameProfitLossScreen(
+                    viewModel = opnameReportViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onAddOpnameClick = {
+                        navController.navigate(DestinasiFormOpname.createRoute())
+                    },
+                    onEditOpnameClick = { id ->
+                        navController.navigate(DestinasiFormOpname.createRoute(id))
+                    },
+                    onOpenFileStorage = {
+                        navController.navigate(DestinasiFileStorage.route)
+                    }
+                )
+            }
         }
 
         composable(
@@ -289,19 +299,38 @@ fun PetaNavigasi(
                 }
             )
         ) { backStackEntry ->
-            val opnameId = backStackEntry.arguments?.getString(DestinasiFormOpname.argId)
-            OpnameFormScreen(
-                viewModel = opnameReportViewModel,
-                opnameId = opnameId,
-                onNavigateBack = { navController.popBackStack() }
-            )
+            OwnerRouteGuard(isOwner = authState.isOwner, onDenied = { navController.popBackStack() }) {
+                val opnameId = backStackEntry.arguments?.getString(DestinasiFormOpname.argId)
+                OpnameFormScreen(
+                    viewModel = opnameReportViewModel,
+                    opnameId = opnameId,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
         }
 
         composable(DestinasiFileStorage.route) {
             FileStorageScreen(
                 viewModel = fileStorageViewModel,
+                isOwner = authState.isOwner,
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+    }
+}
+
+@Composable
+private fun OwnerRouteGuard(
+    isOwner: Boolean,
+    onDenied: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    LaunchedEffect(isOwner) {
+        if (!isOwner) {
+            onDenied()
+        }
+    }
+    if (isOwner) {
+        content()
     }
 }

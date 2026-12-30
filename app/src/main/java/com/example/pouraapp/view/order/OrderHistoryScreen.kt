@@ -49,6 +49,7 @@ import com.example.pouraapp.view.components.ErrorRetryBox
 import com.example.pouraapp.view.components.LoadingBox
 import com.example.pouraapp.view.components.PouraTopBar
 import com.example.pouraapp.view.components.formatRupiah
+import com.example.pouraapp.view.components.formatTanggalIndonesia
 import com.example.pouraapp.viewmodel.OrderHistoryUiState
 import com.example.pouraapp.viewmodel.OrderViewModel
 import kotlinx.coroutines.launch
@@ -57,7 +58,7 @@ import kotlinx.coroutines.launch
 fun OrderHistoryScreen(
     viewModel: OrderViewModel,
     onNavigateBack: () -> Unit,
-    onSaveReceipt: (OrderDto) -> String = { "" }
+    onSaveReceipt: (OrderDto, (String) -> Unit) -> Unit = { _, _ -> }
 ) {
     val historyState by viewModel.historyState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.historySearch.collectAsStateWithLifecycle()
@@ -125,15 +126,26 @@ fun OrderHistoryScreen(
         var customer by remember(target.id) { mutableStateOf(target.customerName) }
         var method by remember(target.id) { mutableStateOf(target.paymentMethod) }
         var payStr by remember(target.id) { mutableStateOf(target.paymentAmount.toLong().toString()) }
+        var editError by remember(target.id) { mutableStateOf<String?>(null) }
 
         AlertDialog(
             onDismissRequest = { editTarget = null },
             title = { Text("Ubah Info ${target.receiptNumber}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    editError?.let { err ->
+                        Text(
+                            text = err,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                     OutlinedTextField(
                         value = customer,
-                        onValueChange = { customer = it },
+                        onValueChange = {
+                            customer = it
+                            editError = null
+                        },
                         label = { Text("Nama Pelanggan") },
                         singleLine = true
                     )
@@ -148,7 +160,10 @@ fun OrderHistoryScreen(
                     }
                     OutlinedTextField(
                         value = payStr,
-                        onValueChange = { payStr = it },
+                        onValueChange = {
+                            payStr = it
+                            editError = null
+                        },
                         label = { Text("Nominal Bayar (min. ${formatRupiah(target.totalSellingPrice)})") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
@@ -158,9 +173,15 @@ fun OrderHistoryScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        val payVal = payStr.toDoubleOrNull() ?: target.paymentAmount
-                        viewModel.updateOrderInfo(target.id, customer, method, payVal)
-                        editTarget = null
+                        val payVal = payStr.trim().toDoubleOrNull()
+                        if (customer.trim().length > 100) {
+                            editError = "Nama pelanggan maksimal 100 karakter"
+                        } else if (payVal == null || payVal < target.totalSellingPrice) {
+                            editError = "Nominal bayar wajib angka >= ${formatRupiah(target.totalSellingPrice)}"
+                        } else {
+                            viewModel.updateOrderInfo(target.id, customer, method, payVal)
+                            editTarget = null
+                        }
                     }
                 ) {
                     Text("Simpan")
@@ -180,6 +201,7 @@ fun OrderHistoryScreen(
             title = { Text(order.receiptNumber) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Waktu: ${formatTanggalIndonesia(order.orderDate)}")
                     Text("Pelanggan: ${order.customerName}")
                     Text("Kasir: ${order.cashierName}")
                     Text("Metode: ${order.paymentMethod}")
@@ -205,9 +227,10 @@ fun OrderHistoryScreen(
             dismissButton = {
                 TextButton(
                     onClick = {
-                        val msg = onSaveReceipt(order)
-                        if (msg.isNotBlank()) {
-                            scope.launch { snackbarHostState.showSnackbar(msg) }
+                        onSaveReceipt(order) { msg ->
+                            if (msg.isNotBlank()) {
+                                scope.launch { snackbarHostState.showSnackbar(msg) }
+                            }
                         }
                         viewModel.dismissOrderDetail()
                     }
@@ -337,7 +360,7 @@ private fun OrderHistoryCard(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "${order.customerName} • ${order.paymentMethod}",
+                        text = "${order.customerName} • ${order.paymentMethod} • ${formatTanggalIndonesia(order.orderDate)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.secondary
                     )

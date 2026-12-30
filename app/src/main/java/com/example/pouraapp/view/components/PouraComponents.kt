@@ -37,7 +37,9 @@ import com.example.pouraapp.ui.theme.StatusLowText
 import com.example.pouraapp.ui.theme.StatusSafeBg
 import com.example.pouraapp.ui.theme.StatusSafeText
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.TimeZone
 
 private val rupiahFormat: NumberFormat =
     NumberFormat.getCurrencyInstance(Locale.forLanguageTag("id-ID")).apply {
@@ -48,6 +50,29 @@ fun formatRupiah(amount: Double): String = rupiahFormat.format(amount)
 
 fun formatQty(value: Double): String =
     if (value % 1.0 == 0.0) value.toLong().toString() else String.format(Locale.US, "%.2f", value)
+
+fun formatTanggalIndonesia(rawDate: String): String {
+    val trimmed = rawDate.trim()
+    if (trimmed.isEmpty()) return "-"
+    val patterns = listOf(
+        "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+        "yyyy-MM-dd'T'HH:mm:ss'Z'",
+        "yyyy-MM-dd'T'HH:mm:ss",
+        "yyyy-MM-dd HH:mm:ss",
+        "yyyy-MM-dd"
+    )
+    for (pattern in patterns) {
+        val parsed = runCatching {
+            SimpleDateFormat(pattern, Locale.US).apply {
+                if (pattern.endsWith("'Z'")) timeZone = TimeZone.getTimeZone("UTC")
+            }.parse(trimmed)
+        }.getOrNull()
+        if (parsed != null) {
+            return SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("id-ID")).format(parsed)
+        }
+    }
+    return trimmed
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

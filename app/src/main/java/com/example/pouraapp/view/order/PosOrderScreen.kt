@@ -29,11 +29,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -41,20 +45,25 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pouraapp.modeldata.MenuDto
+import com.example.pouraapp.modeldata.OrderDto
 import com.example.pouraapp.view.components.ErrorBanner
 import com.example.pouraapp.view.components.LoadingBox
 import com.example.pouraapp.view.components.PouraTopBar
 import com.example.pouraapp.view.components.StockStatusBadge
 import com.example.pouraapp.view.components.formatRupiah
 import com.example.pouraapp.viewmodel.OrderViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun PosOrderScreen(
     viewModel: OrderViewModel,
     onNavigateBack: () -> Unit,
-    onOpenHistory: () -> Unit
+    onOpenHistory: () -> Unit,
+    onSaveReceipt: (OrderDto) -> String = { "" }
 ) {
     val state by viewModel.posState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.loadPosCatalog()
@@ -90,8 +99,20 @@ fun PosOrderScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.dismissCompletedOrder() }) {
-                    Text("Transaksi Baru")
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        onClick = {
+                            val msg = onSaveReceipt(order)
+                            if (msg.isNotBlank()) {
+                                scope.launch { snackbarHostState.showSnackbar(msg) }
+                            }
+                        }
+                    ) {
+                        Text("Simpan Struk (.txt)")
+                    }
+                    TextButton(onClick = { viewModel.dismissCompletedOrder() }) {
+                        Text("Baru")
+                    }
                 }
             }
         )
@@ -118,7 +139,8 @@ fun PosOrderScreen(
                 canNavigateBack = true,
                 onNavigateUp = onNavigateBack
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         if (state.isLoadingMenus && state.menuCatalog.isEmpty()) {
             LoadingBox(modifier = Modifier.padding(innerPadding))

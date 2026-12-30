@@ -36,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,11 +51,13 @@ import com.example.pouraapp.view.components.PouraTopBar
 import com.example.pouraapp.view.components.formatRupiah
 import com.example.pouraapp.viewmodel.OrderHistoryUiState
 import com.example.pouraapp.viewmodel.OrderViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun OrderHistoryScreen(
     viewModel: OrderViewModel,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onSaveReceipt: (OrderDto) -> String = { "" }
 ) {
     val historyState by viewModel.historyState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.historySearch.collectAsStateWithLifecycle()
@@ -63,6 +66,7 @@ fun OrderHistoryScreen(
     val lockedMessage by viewModel.lockedPeriodMessage.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var voidTarget by remember { mutableStateOf<OrderDto?>(null) }
     var editTarget by remember { mutableStateOf<OrderDto?>(null) }
 
@@ -196,6 +200,19 @@ fun OrderHistoryScreen(
             confirmButton = {
                 TextButton(onClick = { viewModel.dismissOrderDetail() }) {
                     Text("Tutup")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        val msg = onSaveReceipt(order)
+                        if (msg.isNotBlank()) {
+                            scope.launch { snackbarHostState.showSnackbar(msg) }
+                        }
+                        viewModel.dismissOrderDetail()
+                    }
+                ) {
+                    Text("Simpan Struk (.txt)")
                 }
             }
         )

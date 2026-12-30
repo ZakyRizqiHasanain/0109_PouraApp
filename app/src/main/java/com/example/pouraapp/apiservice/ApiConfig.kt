@@ -25,9 +25,10 @@ object ApiConfig {
         encodeDefaults = true
     }
 
-    fun createPlainRetrofit(): Retrofit {
+    fun createPlainRetrofit(isDebug: Boolean = false): Retrofit {
         val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            level = if (isDebug) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
+            redactHeader("Authorization")
         }
         val client = OkHttpClient.Builder()
             .addInterceptor(logging)
@@ -45,10 +46,12 @@ object ApiConfig {
     fun createAuthenticatedRetrofit(
         sessionManager: SessionManager,
         authApiService: AuthApiService,
+        isDebug: Boolean = false,
         onSessionExpired: () -> Unit
     ): Retrofit {
         val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            level = if (isDebug) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
+            redactHeader("Authorization")
         }
         val client = OkHttpClient.Builder()
             .addInterceptor(AuthInterceptor(sessionManager))

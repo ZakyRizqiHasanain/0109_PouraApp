@@ -2,6 +2,7 @@ package com.example.pouraapp.repositori
 
 import android.app.Application
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import com.example.pouraapp.apiservice.ApiConfig
 import com.example.pouraapp.apiservice.AuthApiService
 import com.example.pouraapp.apiservice.MenuApiService
@@ -40,7 +41,10 @@ class DefaultPouraContainer(context: Context) : PouraContainer {
         FileStorageHelper(context.applicationContext)
     }
 
-    private val plainRetrofit by lazy { ApiConfig.createPlainRetrofit() }
+    private val isDebug: Boolean =
+        (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    private val plainRetrofit by lazy { ApiConfig.createPlainRetrofit(isDebug = isDebug) }
 
     private val authApiService: AuthApiService by lazy {
         plainRetrofit.create(AuthApiService::class.java)
@@ -50,6 +54,7 @@ class DefaultPouraContainer(context: Context) : PouraContainer {
         ApiConfig.createAuthenticatedRetrofit(
             sessionManager = sessionManager,
             authApiService = authApiService,
+            isDebug = isDebug,
             onSessionExpired = { _sessionExpiredEvents.tryEmit(Unit) }
         )
     }

@@ -197,6 +197,12 @@ class MenuViewModel(
             _formState.update { it.copy(errorMessage = "Kode, nama, dan kategori menu wajib diisi") }
             return
         }
+        if (code.length > 30 || name.length > 120 || category.length > 60 || (description?.length ?: 0) > 1000) {
+            _formState.update {
+                it.copy(errorMessage = "Panjang kode (maks 30), nama (maks 120), kategori (maks 60), atau deskripsi melebihi batas")
+            }
+            return
+        }
         if (sellingPrice == null || sellingPrice < 0.0) {
             _formState.update { it.copy(errorMessage = "Harga jual menu harus berupa angka >= 0") }
             return

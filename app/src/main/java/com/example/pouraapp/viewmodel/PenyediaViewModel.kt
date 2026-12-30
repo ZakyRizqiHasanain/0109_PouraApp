@@ -32,7 +32,8 @@ object PenyediaViewModel {
         initializer {
             OrderViewModel(
                 pouraApplication().container.orderRepository,
-                pouraApplication().container.menuRepository
+                pouraApplication().container.menuRepository,
+                pouraApplication().container.fileStorageHelper
             )
         }
         initializer {

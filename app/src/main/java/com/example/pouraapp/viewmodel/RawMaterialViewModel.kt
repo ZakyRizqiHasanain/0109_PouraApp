@@ -135,6 +135,12 @@ class RawMaterialViewModel(
             _formState.update { it.copy(errorMessage = "Kode, nama, kategori, dan satuan wajib diisi") }
             return
         }
+        if (code.length > 30 || name.length > 120 || category.length > 60 || unit.length > 20) {
+            _formState.update {
+                it.copy(errorMessage = "Kode (maks 30), nama (maks 120), kategori (maks 60), atau satuan (maks 20) terlalu panjang")
+            }
+            return
+        }
         if (stock == null || minAlert == null || stock < 0.0 || minAlert < 0.0) {
             _formState.update { it.copy(errorMessage = "Stok dan batas minimum harus berupa angka >= 0") }
             return

@@ -186,6 +186,13 @@ class OpnameReportViewModel(
             _formState.update { it.copy(errorMessage = "Alasan audit wajib diisi") }
             return
         }
+        val codeClean = f.opnameCode.trim()
+        if (codeClean.length > 50 || reasonClean.length > 200) {
+            _formState.update {
+                it.copy(errorMessage = "Kode opname (maks 50) atau alasan audit (maks 200) terlalu panjang")
+            }
+            return
+        }
 
         viewModelScope.launch {
             _formState.update { it.copy(isSubmitting = true, errorMessage = null) }
@@ -250,13 +257,15 @@ class OpnameReportViewModel(
             return
         }
         val opnames = (_opnameListState.value as? OpnameListUiState.Success)?.items ?: emptyList()
-        fileStorageHelper.saveProfitLossReport(pnl, opnames)
-            .onSuccess { fileInfo ->
-                _actionMessage.value = "Laporan tersimpan ke ${fileInfo.name} (${fileInfo.sizeBytes} byte)"
-            }
-            .onFailure { err ->
-                _actionMessage.value = err.message ?: "Gagal mengekspor laporan ke .txt"
-            }
+        viewModelScope.launch {
+            fileStorageHelper.saveProfitLossReport(pnl, opnames)
+                .onSuccess { fileInfo ->
+                    _actionMessage.value = "Laporan tersimpan ke ${fileInfo.name} (${fileInfo.sizeBytes} byte)"
+                }
+                .onFailure { err ->
+                    _actionMessage.value = err.message ?: "Gagal mengekspor laporan ke .txt"
+                }
+        }
     }
 
     fun clearActionMessage() {

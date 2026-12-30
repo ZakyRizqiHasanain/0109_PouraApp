@@ -142,6 +142,12 @@ class RestockViewModel(
             _formState.update { it.copy(errorMessage = "Bahan baku, nomor faktur, dan supplier wajib diisi") }
             return
         }
+        if (invoice.length > 50 || supplier.length > 120 || (notes?.length ?: 0) > 1000) {
+            _formState.update {
+                it.copy(errorMessage = "No. faktur (maks 50), supplier (maks 120), atau catatan melebihi batas karakter")
+            }
+            return
+        }
         if (qty == null || qty <= 0.0) {
             _formState.update { it.copy(errorMessage = "Kuantitas masuk harus lebih dari 0") }
             return

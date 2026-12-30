@@ -2,6 +2,7 @@ package com.example.pouraapp.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pouraapp.local.FileStorageHelper
 import com.example.pouraapp.modeldata.ApiException
 import com.example.pouraapp.modeldata.CreateOrderRequest
 import com.example.pouraapp.modeldata.MenuDto
@@ -27,7 +28,8 @@ data class PosOrderUiState(
     val paymentAmount: String = "",
     val isSubmitting: Boolean = false,
     val errorMessage: String? = null,
-    val completedOrder: OrderDto? = null
+    val completedOrder: OrderDto? = null,
+    val savedReceiptFileName: String? = null
 )
 
 sealed interface OrderHistoryUiState {
@@ -38,7 +40,8 @@ sealed interface OrderHistoryUiState {
 
 class OrderViewModel(
     private val orderRepository: OrderRepository,
-    private val menuRepository: MenuRepository
+    private val menuRepository: MenuRepository,
+    private val fileStorageHelper: FileStorageHelper
 ) : ViewModel() {
 
     private val _posState = MutableStateFlow(PosOrderUiState())
@@ -139,8 +142,14 @@ class OrderViewModel(
             return
         }
 
+        val customerClean = s.customerName.trim().ifEmpty { "Pelanggan Umum" }
+        if (customerClean.length > 100) {
+            _posState.update { it.copy(errorMessage = "Nama pelanggan maksimal 100 karakter") }
+            return
+        }
+
         val request = CreateOrderRequest(
-            customerName = s.customerName.trim().ifEmpty { "Pelanggan Umum" },
+            customerName = customerClean,
             paymentMethod = s.paymentMethod,
             paymentAmount = payAmt,
             items = cartItems.map { OrderCartItemInput(menuId = it.key, quantity = it.value) }
@@ -150,13 +159,15 @@ class OrderViewModel(
             _posState.update { it.copy(isSubmitting = true, errorMessage = null) }
             orderRepository.create(request)
                 .onSuccess { createdOrder ->
+                    val savedFile = fileStorageHelper.saveOrderReceipt(createdOrder).getOrNull()
                     _posState.update {
                         it.copy(
                             isSubmitting = false,
                             cart = emptyMap(),
                             customerName = "",
                             paymentAmount = "",
-                            completedOrder = createdOrder
+                            completedOrder = createdOrder,
+                            savedReceiptFileName = savedFile?.name
                         )
                     }
                     loadPosCatalog()
@@ -170,7 +181,7 @@ class OrderViewModel(
     }
 
     fun dismissCompletedOrder() {
-        _posState.update { it.copy(completedOrder = null) }
+        _posState.update { it.copy(completedOrder = null, savedReceiptFileName = null) }
     }
 
     fun fetchOrders(query: String = _historySearch.value) {
@@ -202,16 +213,26 @@ class OrderViewModel(
     }
 
     fun updateOrderInfo(id: String, customerName: String, paymentMethod: String, paymentAmount: Double) {
+        val cleanName = customerName.trim().ifEmpty { "Pelanggan Umum" }
+        if (cleanName.length > 100) {
+            _actionMessage.value = "Nama pelanggan maksimal 100 karakter"
+            return
+        }
         viewModelScope.launch {
             orderRepository.update(
                 id,
                 UpdateOrderRequest(
-                    customerName = customerName.trim().ifEmpty { "Pelanggan Umum" },
+                    customerName = cleanName,
                     paymentMethod = paymentMethod,
                     paymentAmount = paymentAmount
                 )
-            ).onSuccess {
-                _actionMessage.value = "Data nota transaksi berhasil diperbarui"
+            ).onSuccess { updatedOrder ->
+                val saved = fileStorageHelper.saveOrderReceipt(updatedOrder).getOrNull()
+                _actionMessage.value = if (saved != null) {
+                    "Nota diperbarui & struk lokal ${saved.name} disinkronkan"
+                } else {
+                    "Data nota transaksi berhasil diperbarui"
+                }
                 fetchOrders()
             }.onFailure { err ->
                 _actionMessage.value = err.message ?: "Gagal memperbarui nota transaksi"

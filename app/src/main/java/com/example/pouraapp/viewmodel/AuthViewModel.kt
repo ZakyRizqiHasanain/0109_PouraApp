@@ -79,6 +79,12 @@ class AuthViewModel(
             }
             return
         }
+        if (cleanName.length > 100 || cleanEmail.length > 120 || password.length > 128) {
+            _uiState.update {
+                it.copy(errorMessage = "Panjang nama (maks 100), email (maks 120), atau kata sandi (maks 128) melebihi batas")
+            }
+            return
+        }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }

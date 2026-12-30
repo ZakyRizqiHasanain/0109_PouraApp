@@ -35,5 +35,15 @@ object PenyediaViewModel {
                 pouraApplication().container.menuRepository
             )
         }
+        initializer {
+            OpnameReportViewModel(
+                pouraApplication().container.opnameReportRepository,
+                pouraApplication().container.rawMaterialRepository,
+                pouraApplication().container.fileStorageHelper
+            )
+        }
+        initializer {
+            FileStorageViewModel(pouraApplication().container.fileStorageHelper)
+        }
     }
 }

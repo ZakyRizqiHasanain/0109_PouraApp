@@ -52,6 +52,8 @@ fun DashboardScreen(
     onOpenPosOrder: () -> Unit,
     onOpenOrderHistory: () -> Unit,
     onOpenRestocks: () -> Unit,
+    onOpenOpnamePnl: () -> Unit,
+    onOpenFileStorage: () -> Unit,
     onLogoutConfirmed: () -> Unit
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -206,8 +208,8 @@ fun DashboardScreen(
                     title = "Audit Stock Opname & Laba-Rugi",
                     subtitle = "Khusus Owner: Hitung selisih stok fisik dan laporan laba bersih operasional.",
                     icon = Icons.Default.Analytics,
-                    isReady = false,
-                    onClick = {}
+                    isReady = true,
+                    onClick = onOpenOpnamePnl
                 )
             }
 
@@ -215,8 +217,8 @@ fun DashboardScreen(
                 title = "Arsip File Lokal (.txt)",
                 subtitle = "Simpan, baca, dan hapus file struk maupun laporan laba-rugi offline.",
                 icon = Icons.Default.Description,
-                isReady = false,
-                onClick = {}
+                isReady = true,
+                onClick = onOpenFileStorage
             )
         }
     }

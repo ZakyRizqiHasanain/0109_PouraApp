@@ -15,11 +15,14 @@ import androidx.navigation.navArgument
 import com.example.pouraapp.repositori.PouraApplication
 import com.example.pouraapp.uicontroller.route.DestinasiBahanBaku
 import com.example.pouraapp.uicontroller.route.DestinasiDashboard
+import com.example.pouraapp.uicontroller.route.DestinasiFileStorage
 import com.example.pouraapp.uicontroller.route.DestinasiFormBahanBaku
 import com.example.pouraapp.uicontroller.route.DestinasiFormMenu
+import com.example.pouraapp.uicontroller.route.DestinasiFormOpname
 import com.example.pouraapp.uicontroller.route.DestinasiFormRestock
 import com.example.pouraapp.uicontroller.route.DestinasiLogin
 import com.example.pouraapp.uicontroller.route.DestinasiMenu
+import com.example.pouraapp.uicontroller.route.DestinasiOpnamePnl
 import com.example.pouraapp.uicontroller.route.DestinasiOrderHistory
 import com.example.pouraapp.uicontroller.route.DestinasiPosOrder
 import com.example.pouraapp.uicontroller.route.DestinasiRegister
@@ -27,8 +30,11 @@ import com.example.pouraapp.uicontroller.route.DestinasiRestock
 import com.example.pouraapp.view.auth.LoginScreen
 import com.example.pouraapp.view.auth.RegisterScreen
 import com.example.pouraapp.view.dashboard.DashboardScreen
+import com.example.pouraapp.view.filestorage.FileStorageScreen
 import com.example.pouraapp.view.menu.MenuFormScreen
 import com.example.pouraapp.view.menu.MenuListScreen
+import com.example.pouraapp.view.opname.OpnameFormScreen
+import com.example.pouraapp.view.opname.OpnameProfitLossScreen
 import com.example.pouraapp.view.order.OrderHistoryScreen
 import com.example.pouraapp.view.order.PosOrderScreen
 import com.example.pouraapp.view.rawmaterial.RawMaterialFormScreen
@@ -36,7 +42,9 @@ import com.example.pouraapp.view.rawmaterial.RawMaterialListScreen
 import com.example.pouraapp.view.restock.RestockFormScreen
 import com.example.pouraapp.view.restock.RestockListScreen
 import com.example.pouraapp.viewmodel.AuthViewModel
+import com.example.pouraapp.viewmodel.FileStorageViewModel
 import com.example.pouraapp.viewmodel.MenuViewModel
+import com.example.pouraapp.viewmodel.OpnameReportViewModel
 import com.example.pouraapp.viewmodel.OrderViewModel
 import com.example.pouraapp.viewmodel.PenyediaViewModel
 import com.example.pouraapp.viewmodel.RawMaterialViewModel
@@ -51,6 +59,8 @@ fun PetaNavigasi(
     val menuViewModel: MenuViewModel = viewModel(factory = PenyediaViewModel.Factory)
     val restockViewModel: RestockViewModel = viewModel(factory = PenyediaViewModel.Factory)
     val orderViewModel: OrderViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    val opnameReportViewModel: OpnameReportViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    val fileStorageViewModel: FileStorageViewModel = viewModel(factory = PenyediaViewModel.Factory)
     val authState by authViewModel.uiState.collectAsStateWithLifecycle()
 
     val app = LocalContext.current.applicationContext as PouraApplication
@@ -118,6 +128,12 @@ fun PetaNavigasi(
                 },
                 onOpenRestocks = {
                     navController.navigate(DestinasiRestock.route)
+                },
+                onOpenOpnamePnl = {
+                    navController.navigate(DestinasiOpnamePnl.route)
+                },
+                onOpenFileStorage = {
+                    navController.navigate(DestinasiFileStorage.route)
                 },
                 onLogoutConfirmed = {
                     authViewModel.logout {
@@ -230,6 +246,9 @@ fun PetaNavigasi(
                 onNavigateBack = { navController.popBackStack() },
                 onOpenHistory = {
                     navController.navigate(DestinasiOrderHistory.route)
+                },
+                onSaveReceipt = { order ->
+                    fileStorageViewModel.saveOrderReceipt(order)
                 }
             )
         }
@@ -237,6 +256,50 @@ fun PetaNavigasi(
         composable(DestinasiOrderHistory.route) {
             OrderHistoryScreen(
                 viewModel = orderViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onSaveReceipt = { order ->
+                    fileStorageViewModel.saveOrderReceipt(order)
+                }
+            )
+        }
+
+        composable(DestinasiOpnamePnl.route) {
+            OpnameProfitLossScreen(
+                viewModel = opnameReportViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onAddOpnameClick = {
+                    navController.navigate(DestinasiFormOpname.createRoute())
+                },
+                onEditOpnameClick = { id ->
+                    navController.navigate(DestinasiFormOpname.createRoute(id))
+                },
+                onOpenFileStorage = {
+                    navController.navigate(DestinasiFileStorage.route)
+                }
+            )
+        }
+
+        composable(
+            route = DestinasiFormOpname.routeWithOptionalArg,
+            arguments = listOf(
+                navArgument(DestinasiFormOpname.argId) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { backStackEntry ->
+            val opnameId = backStackEntry.arguments?.getString(DestinasiFormOpname.argId)
+            OpnameFormScreen(
+                viewModel = opnameReportViewModel,
+                opnameId = opnameId,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(DestinasiFileStorage.route) {
+            FileStorageScreen(
+                viewModel = fileStorageViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

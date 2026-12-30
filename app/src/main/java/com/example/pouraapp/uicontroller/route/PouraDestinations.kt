@@ -72,3 +72,24 @@ object DestinasiOrderHistory : DestinasiNavigasi {
     override val route = "order_history"
     override val title = "Riwayat Transaksi"
 }
+
+object DestinasiOpnamePnl : DestinasiNavigasi {
+    override val route = "opnames_pnl"
+    override val title = "Audit Opname & Laba-Rugi"
+}
+
+object DestinasiFormOpname : DestinasiNavigasi {
+    override val route = "opname_form"
+    const val argId = "opnameId"
+    val routeWithOptionalArg = "$route?$argId={$argId}"
+    override val title = "Form Audit Stock Opname"
+
+    fun createRoute(opnameId: String? = null): String {
+        return if (opnameId.isNullOrBlank()) route else "$route?$argId=$opnameId"
+    }
+}
+
+object DestinasiFileStorage : DestinasiNavigasi {
+    override val route = "file_storage"
+    override val title = "Arsip File Lokal (.txt)"
+}

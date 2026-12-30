@@ -5,9 +5,12 @@ import android.content.Context
 import com.example.pouraapp.apiservice.ApiConfig
 import com.example.pouraapp.apiservice.AuthApiService
 import com.example.pouraapp.apiservice.MenuApiService
+import com.example.pouraapp.apiservice.OpnameApiService
 import com.example.pouraapp.apiservice.OrderApiService
 import com.example.pouraapp.apiservice.RawMaterialApiService
+import com.example.pouraapp.apiservice.ReportApiService
 import com.example.pouraapp.apiservice.RestockApiService
+import com.example.pouraapp.local.FileStorageHelper
 import com.example.pouraapp.local.SessionManager
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -15,11 +18,13 @@ import kotlinx.coroutines.flow.asSharedFlow
 
 interface PouraContainer {
     val sessionManager: SessionManager
+    val fileStorageHelper: FileStorageHelper
     val authRepository: AuthRepository
     val rawMaterialRepository: RawMaterialRepository
     val menuRepository: MenuRepository
     val restockRepository: RestockRepository
     val orderRepository: OrderRepository
+    val opnameReportRepository: OpnameReportRepository
     val sessionExpiredEvents: SharedFlow<Unit>
 }
 
@@ -29,6 +34,10 @@ class DefaultPouraContainer(context: Context) : PouraContainer {
 
     override val sessionManager: SessionManager by lazy {
         SessionManager(context.applicationContext)
+    }
+
+    override val fileStorageHelper: FileStorageHelper by lazy {
+        FileStorageHelper(context.applicationContext)
     }
 
     private val plainRetrofit by lazy { ApiConfig.createPlainRetrofit() }
@@ -61,6 +70,14 @@ class DefaultPouraContainer(context: Context) : PouraContainer {
         authenticatedRetrofit.create(OrderApiService::class.java)
     }
 
+    private val opnameApiService: OpnameApiService by lazy {
+        authenticatedRetrofit.create(OpnameApiService::class.java)
+    }
+
+    private val reportApiService: ReportApiService by lazy {
+        authenticatedRetrofit.create(ReportApiService::class.java)
+    }
+
     override val authRepository: AuthRepository by lazy {
         NetworkAuthRepository(authApiService, sessionManager)
     }
@@ -79,6 +96,10 @@ class DefaultPouraContainer(context: Context) : PouraContainer {
 
     override val orderRepository: OrderRepository by lazy {
         NetworkOrderRepository(orderApiService)
+    }
+
+    override val opnameReportRepository: OpnameReportRepository by lazy {
+        NetworkOpnameReportRepository(opnameApiService, reportApiService)
     }
 }
 
